@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Análisis Grupo 752 · REMAX · Estado de Resultados</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#003DA5;
+    --blue-dk:#002a72;
+    --red:#DC1C2E;
+    --white:#FFFFFF;
+    --gray-l:#F5F5F5;
+    --gray-d:#333333;
+    --line:#e3e6ec;
+    --green:#1a8a5a;
+    --shadow:0 1px 3px rgba(0,0,0,.06),0 8px 24px rgba(0,61,165,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'IBM Plex Sans',system-ui,sans-serif;
+    background:var(--gray-l);
+    color:var(--gray-d);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:0 20px 60px}
+
+  /* HEADER */
+  header{
+    background:linear-gradient(120deg,var(--blue) 0%,var(--blue-dk) 100%);
+    color:#fff;position:relative;overflow:hidden;
+  }
+  header .hwrap{max-width:1240px;margin:0 auto;padding:26px 20px;display:flex;align-items:center;gap:22px}
+  .balloon{flex:0 0 auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))}
+  .htext h1{font-family:'Archivo',sans-serif;font-weight:900;font-size:clamp(20px,3.4vw,30px);letter-spacing:-.5px;line-height:1.05}
+  .htext .role{font-weight:600;opacity:.92;font-size:14px;margin-top:4px}
+  .htext .sub{font-size:12.5px;opacity:.7;margin-top:6px;letter-spacing:.3px}
+  .htext .accent{color:#fff;border-bottom:3px solid var(--red);padding-bottom:1px}
+  header::after{content:"";position:absolute;right:-60px;top:-40px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(220,28,46,.18),transparent 70%)}
+
+  /* FILTER BAR */
+  .toolbar{
+    background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;
+    box-shadow:0 2px 8px rgba(0,0,0,.03)
+  }
+  .toolbar .twrap{max-width:1240px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+  .fgroup{display:flex;flex-direction:column;gap:4px}
+  .fgroup label{font-size:10.5px;text-transform:uppercase;letter-spacing:.7px;font-weight:700;color:#7a8194}
+  .fgroup select{
+    font-family:inherit;font-size:13px;font-weight:600;color:var(--gray-d);
+    padding:7px 10px;border:1.5px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;min-width:130px
+  }
+  .fgroup select:focus{outline:none;border-color:var(--blue)}
+  .seg{display:flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{font-family:inherit;font-size:12.5px;font-weight:700;padding:7px 13px;border:0;background:#fff;color:#7a8194;cursor:pointer;transition:.15s}
+  .seg button.active{background:var(--blue);color:#fff}
+  .reset{margin-left:auto;align-self:center;font-family:inherit;font-size:12px;font-weight:700;color:var(--blue);background:none;border:0;cursor:pointer;text-decoration:underline}
+
+  /* SECTIONS */
+  .note{
+    background:#fff3cd;border:1px solid #ffe08a;border-left:4px solid var(--red);
+    border-radius:10px;padding:14px 16px;margin-top:22px;font-size:13.5px;color:#5c4a00
+  }
+  .note b{color:var(--gray-d)}
+  h2.sec{font-family:'Archivo',sans-serif;font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:1px;color:var(--blue);margin:34px 0 14px;display:flex;align-items:center;gap:10px}
+  h2.sec::before{content:"";width:22px;height:3px;background:var(--red);border-radius:2px}
+
+  /* KPI CARDS */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--blue)}
+  .kpi.red::before{background:var(--red)}
+  .kpi.green::before{background:var(--green)}
+  .kpi .klabel{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#7a8194}
+  .kpi .kval{font-family:'Archivo',sans-serif;font-weight:900;font-size:26px;margin-top:6px;letter-spacing:-.5px;color:var(--gray-d)}
+  .kpi .kval.neg{color:var(--red)}
+  .kpi .ksub{font-size:11.5px;color:#8a909e;margin-top:3px}
+  .chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:20px;margin-top:6px}
+  .chip.up{background:#fde8ea;color:var(--red)}
+  .chip.down{background:#e3f5ec;color:var(--green)}
+
+  /* CHART GRID */
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
+  .card h3{font-family:'Archivo',sans-serif;font-size:14.5px;font-weight:700;color:var(--gray-d);margin-bottom:3px}
+  .card .csub{font-size:12px;color:#8a909e;margin-bottom:14px}
+  .col-8{grid-column:span 8}
+  .col-6{grid-column:span 6}
+  .col-4{grid-column:span 4}
+  .col-12{grid-column:span 12}
+  .chart-box{position:relative;height:300px}
+  .chart-box.tall{height:340px}
+
+  /* TABLE */
+  .tablewrap{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+  table{border-collapse:collapse;width:100%;font-size:12.5px;min-width:760px;background:#fff}
+  th,td{padding:9px 11px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#fff;font-weight:600}
+  thead th{background:var(--blue);color:#fff;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.4px;position:sticky;top:0}
+  thead th:first-child{background:var(--blue)}
+  tbody tr:hover td{background:#f0f5ff}
+  tbody tr:hover td:first-child{background:#f0f5ff}
+  td.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+  td.zero{color:#c4c9d4}
+  .trow-total td{font-weight:800;background:var(--gray-d);color:#fff;border-bottom:0}
+  .trow-total td:first-child{background:var(--gray-d);color:#fff}
+  .neg{color:var(--red)}
+
+  footer{margin-top:42px;padding-top:18px;border-top:2px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:#8a909e}
+  footer .bal-mini{display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--blue)}
+
+  @media(max-width:880px){
+    .col-8,.col-6,.col-4{grid-column:span 12}
+    .htext h1{font-size:20px}
+    .chart-box{height:260px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hwrap">
+    <!-- Globo aerostático REMAX (SVG hand-coded) -->
+    <svg class="balloon" width="74" height="92" viewBox="0 0 74 92" xmlns="http://www.w3.org/2000/svg" aria-label="Globo REMAX">
+      <defs>
+        <clipPath id="bclip"><path d="M37 2C19 2 6 16 6 34c0 16 12 27 22 36h18c10-9 22-20 22-36C68 16 55 2 37 2Z"/></clipPath>
+      </defs>
+      <g clip-path="url(#bclip)">
+        <rect x="0" y="0" width="74" height="26" fill="#003DA5"/>
+        <rect x="0" y="26" width="74" height="22" fill="#FFFFFF"/>
+        <rect x="0" y="48" width="74" height="46" fill="#DC1C2E"/>
+      </g>
+      <path d="M37 2C19 2 6 16 6 34c0 16 12 27 22 36h18c10-9 22-20 22-36C68 16 55 2 37 2Z" fill="none" stroke="rgba(0,0,0,.12)" stroke-width="1"/>
+      <line x1="29" y1="70" x2="32" y2="80" stroke="#7a4b00" stroke-width="1.4"/>
+      <line x1="45" y1="70" x2="42" y2="80" stroke="#7a4b00" stroke-width="1.4"/>
+      <rect x="31" y="80" width="12" height="9" rx="1.5" fill="#8a5a12" stroke="#5c3a08" stroke-width="1"/>
+    </svg>
+    <div class="htext">
+      <h1>Análisis <span class="accent">Cuenta de Resultados</span> · Grupo 752</h1>
+      <div class="role">Jesús Martín — Agente Inmobiliario · RE/MAX EXPRESS · Buenos Aires</div>
+      <div class="sub">Servicios prestados (actividad inmobiliaria) · importes en USD · Pla General de Comptabilitat d'Andorra</div>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="twrap">
+    <div class="fgroup">
+      <label>Desde</label>
+      <select id="fromSel"></select>
+    </div>
+    <div class="fgroup">
+      <label>Hasta</label>
+      <select id="toSel"></select>
+    </div>
+    <div class="fgroup">
+      <label>Tipo</label>
+      <div class="seg" id="typeSeg">
+        <button data-t="both" class="active">Ambos</button>
+        <button data-t="exp">Gastos</button>
+        <button data-t="inc">Ingresos</button>
+      </div>
+    </div>
+    <button class="reset" id="resetBtn">Restablecer</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="note">
+    <b>Lectura contable (importante):</b> dentro del grupo 752 filtrado <b>no existen subcuentas de ingreso</b> (rango 752000–752019 = 0). Las 16 subcuentas activas pertenecen al rango 752020–752099, es decir <b>todas son gasto operativo de la actividad RE/MAX</b>. En consecuencia, este panel funciona como <b>centro de costes</b>: el "resultado neto" del grupo equivale al gasto con signo negativo, y los ratios gastos/ingresos y margen neto <b>no son aplicables</b> (ingreso = 0). La actividad arranca en <b>oct 2025</b> (8 períodos cargados).
+  </div>
+
+  <!-- KPI SCORECARDS -->
+  <h2 class="sec">Indicadores principales</h2>
+  <div class="kpis" id="kpis"></div>
+
+  <!-- CHARTS -->
+  <h2 class="sec">Visualización</h2>
+  <div class="grid">
+    <div class="card col-8">
+      <h3>Ingresos vs Gastos por período</h3>
+      <div class="csub">Barras agrupadas · USD · grupo 752 (ingreso = 0 en todos los períodos)</div>
+      <div class="chart-box"><canvas id="barChart"></canvas></div>
+    </div>
+    <div class="card col-4">
+      <h3>Composición de gastos</h3>
+      <div class="csub">% sobre total del rango seleccionado</div>
+      <div class="chart-box"><canvas id="expDonut"></canvas></div>
+    </div>
+
+    <div class="card col-8">
+      <h3>Resultado neto: histórico + proyección</h3>
+      <div class="csub">Línea histórica, media móvil (3M) y regresión lineal a 3 períodos</div>
+      <div class="chart-box tall"><canvas id="trendChart"></canvas></div>
+    </div>
+    <div class="card col-4">
+      <h3>Top subcuentas de gasto</h3>
+      <div class="csub">Acumulado del rango · USD</div>
+      <div class="chart-box tall"><canvas id="topBar"></canvas></div>
+    </div>
+  </div>
+
+  <!-- REGRESSION INFO -->
+  <h2 class="sec">Proyección estadística (regresión lineal)</h2>
+  <div class="kpis" id="regKpis"></div>
+
+  <!-- TABLE -->
+  <h2 class="sec">Tabla resumen — detalle por subcuenta y período</h2>
+  <div class="tablewrap"><table id="dataTable"></table></div>
+
+  <footer>
+    <span>Reporte generado el <b id="genDate"></b> · Fuente: Estado de Resultados (Odoo) · NIF Andorra</span>
+    <span class="bal-mini">
+      <svg width="16" height="20" viewBox="0 0 74 92"><g><rect width="74" height="30" fill="#003DA5"/><rect y="30" width="74" height="22" fill="#fff"/><rect y="52" width="74" height="40" fill="#DC1C2E"/></g></svg>
+      Grupo 752 · USD
+    </span>
+  </footer>
+</div>
+
+<script>
+/* ============ DATOS (extraídos y reconciliados contra línea de control 752) ============ */
+const PERIODS = ['oct 2025','nov 2025','dic 2025','ene 2026','feb 2026','mar 2026','abr 2026','may 2026'];
+// Valores con signo tal como figuran en el PDF (gasto = negativo; positivos = reversos contables).
+const SUB = {
+  '752027':{n:'Seguro vehículos',        v:[-35.18,-33.91,-35.28,-69.16,-65.02,-74.26,-72.77,-81.79]},
+  '752031':{n:'Combustible vehículos',   v:[-25.93,-11.38,-49.88,-52.39,-53.73,-59.65,-73.96,-76.76]},
+  '752032':{n:'Autopistas',              v:[-9.58,-9.62,-25.68,-20.21,-11.59,-12.83,-27.21,-33.13]},
+  '752033':{n:'Transporte público',      v:[-10.49,-27.68,-20.91,-20.01,-17.34,-21.06,-32.26,-3.15]},
+  '752030':{n:'Mantenimiento vehículos', v:[0,0,0,-9.20,-13.22,-46.93,-50.71,-56.68]},
+  '752041':{n:'Oficina (franquicia)',    v:[-12.42,-48.14,-48.13,-48.14,-48.13,-48.14,-62.68,-65.00]},
+  '752043':{n:'SaaS (software)',         v:[0,0,0,-27.97,-64.27,-60.92,-83.41,-74.17]},
+  '752044':{n:'Teléfono e internet',     v:[-18.85,-19.11,-19.83,-38.60,-41.42,-13.74,-13.50,-16.27]},
+  '752046':{n:'Papelería y merchandising',v:[-0.21,-65.13,-30.99,-17.24,-44.23,-41.24,-29.13,-26.04]},
+  '752049':{n:'Cartelería',              v:[0,0,-19.70,-29.96,-32.63,-43.79,-2.75,0]},
+  '752051':{n:'Representación',          v:[-53.87,-147.15,-31.64,-90.65,-71.50,-55.35,-64.97,-167.40]},
+  '752061':{n:'Formación (neto)',        v:[0,-63.90,11.16,-19.05,3.44,0,0,-7.09]},
+  '752071':{n:'Publicidad SEM',          v:[0,0,-70.63,-130.46,-27.64,-30.93,-38.11,-134.99]},
+  '752082':{n:'Amortización inmov.',     v:[0,0,0,-4.42,-16.38,-15.20,-15.20,-15.20]},
+  '752021':{n:'Fotografía inmobiliaria', v:[0,0,0,0,0,-155.10,0,0]},
+  '752024':{n:'Documentación clientes',  v:[0,0,0,0,0,0,-48.22,-6.43]},
+};
+const REMAX=['#003DA5','#DC1C2E','#2b6fd6','#f06a76','#5a8bd6','#9b1521','#7aa3e0','#b85059','#0a2e6b','#e89aa1','#4a78c9','#7d1018','#a8c2ec','#cf3a48','#16489c','#f3b3b9'];
+
+/* ============ ESTADO / FILTROS ============ */
+let fromI=0, toI=PERIODS.length-1, typeF='both';
+
+function buildSelectors(){
+  const f=document.getElementById('fromSel'), t=document.getElementById('toSel');
+  PERIODS.forEach((p,i)=>{ f.add(new Option(p,i)); t.add(new Option(p,i)); });
+  f.value=0; t.value=PERIODS.length-1;
+  f.onchange=()=>{fromI=+f.value; if(fromI>toI){toI=fromI;t.value=toI;} render();};
+  t.onchange=()=>{toI=+t.value; if(toI<fromI){fromI=toI;f.value=fromI;} render();};
+  document.querySelectorAll('#typeSeg button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('#typeSeg button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); typeF=b.dataset.t; render();
+  });
+  document.getElementById('resetBtn').onclick=()=>{
+    fromI=0;toI=PERIODS.length-1;typeF='both';f.value=0;t.value=PERIODS.length-1;
+    document.querySelectorAll('#typeSeg button').forEach(x=>x.classList.remove('active'));
+    document.querySelector('#typeSeg button[data-t="both"]').classList.add('active'); render();
+  };
+}
+
+/* ============ CÁLCULOS ============ */
+function rangeIdx(){const a=[];for(let i=fromI;i<=toI;i++)a.push(i);return a;}
+function expensesByPeriod(){ // magnitud positiva del gasto por período (netea reversos)
+  return PERIODS.map((_,i)=>{let s=0;for(const k in SUB)s+=SUB[k].v[i];return -s;});
+}
+function incomeByPeriod(){return PERIODS.map(()=>0);} // grupo 752 sin subcuentas de ingreso
+function fmt(n){return n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function pct(n){return (n>=0?'+':'')+n.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';}
+
+function linreg(y){ // y indexado 1..n
+  const n=y.length; if(n<2)return null;
+  let sx=0,sy=0,sxy=0,sxx=0;
+  for(let i=0;i<n;i++){const x=i+1;sx+=x;sy+=y[i];sxy+=x*y[i];sxx+=x*x;}
+  const b=(n*sxy-sx*sy)/(n*sxx-sx*sx);
+  const a=(sy-b*sx)/n;
+  let ssr=0,sst=0;const my=sy/n;
+  for(let i=0;i<n;i++){const yh=a+b*(i+1);ssr+=(y[i]-yh)**2;sst+=(y[i]-my)**2;}
+  const r2=sst===0?0:1-ssr/sst;
+  return {a,b,r2,predict:x=>a+b*x};
+}
+
+let charts={};
+function destroy(){Object.values(charts).forEach(c=>c&&c.destroy());charts={};}
+
+function render(){
+  const idx=rangeIdx();
+  const labels=idx.map(i=>PERIODS[i]);
+  const expAll=expensesByPeriod();
+  const exp=idx.map(i=>expAll[i]);
+  const inc=idx.map(()=>0);
+  const net=idx.map((_,k)=>inc[k]-exp[k]); // = -exp
+
+  /* ---- KPIs ---- */
+  const totExp=exp.reduce((a,b)=>a+b,0);
+  const totInc=0;
+  const avgExp=totExp/exp.length;
+  // evolución intermensual último vs anterior dentro del rango
+  let evo=null;
+  if(exp.length>=2){const a=exp[exp.length-2],b=exp[exp.length-1];evo=a!==0?(b-a)/a*100:null;}
+  // acumulado neto
+  let acc=0;const accSeries=net.map(v=>acc+=v);
+  const accFinal=accSeries[accSeries.length-1];
+
+  const kp=document.getElementById('kpis');
+  kp.innerHTML='';
+  const cards=[
+    {l:'Gastos totales',c:'red',v:'$'+fmt(totExp),s:`${exp.length} períodos · grupo 752`},
+    {l:'Gasto medio / mes',c:'',v:'$'+fmt(avgExp),s:'media aritmética del rango'},
+    {l:'Evol. intermensual',c:evo>0?'red':'green',v:evo==null?'—':pct(evo),s:`${labels[labels.length-1]} vs ${labels[labels.length-2]||'—'}`,chip:evo!=null?{up:evo>0,t:pct(evo)}:null},
+    {l:'Ingresos totales',c:'',v:'$'+fmt(totInc),s:'sin subcuentas 752000–752019'},
+    {l:'Resultado acumulado',c:'red',v:'$'+fmt(accFinal),s:'ingresos − gastos (acumulado)',neg:true},
+    {l:'Ratio gastos/ingresos',c:'',v:'N/A',s:'ingreso = 0 (no aplicable)'},
+  ];
+  cards.forEach(c=>{
+    const d=document.createElement('div');d.className='kpi '+(c.c||'');
+    d.innerHTML=`<div class="klabel">${c.l}</div><div class="kval ${c.neg?'neg':''}">${c.v}</div><div class="ksub">${c.s}</div>`+
+      (c.chip?`<span class="chip ${c.chip.up?'up':'down'}">${c.chip.up?'▲':'▼'} ${c.chip.t}</span>`:'');
+    kp.appendChild(d);
+  });
+
+  destroy();
+  Chart.defaults.font.family="'IBM Plex Sans',sans-serif";
+  Chart.defaults.color='#5a6172';
+
+  /* ---- 1. Barras agrupadas ---- */
+  const ds=[];
+  if(typeF!=='inc')ds.push({label:'Gastos',data:exp,backgroundColor:'#DC1C2E',borderRadius:5,maxBarThickness:34});
+  if(typeF!=='exp')ds.push({label:'Ingresos',data:inc,backgroundColor:'#003DA5',borderRadius:5,maxBarThickness:34});
+  charts.bar=new Chart(document.getElementById('barChart'),{
+    type:'bar',data:{labels,datasets:ds},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:8}},
+        tooltip:{callbacks:{label:c=>c.dataset.label+': $'+fmt(c.parsed.y)}}},
+      scales:{y:{beginAtZero:true,ticks:{callback:v=>'$'+v}},x:{grid:{display:false}}}}
+  });
+
+  /* ---- 2. Donut gastos ---- */
+  const subTot=Object.keys(SUB).map(k=>({k,n:SUB[k].n,t:-idx.reduce((a,i)=>a+SUB[k].v[i],0)}))
+    .filter(o=>o.t>0.005).sort((a,b)=>b.t-a.t);
+  charts.donut=new Chart(document.getElementById('expDonut'),{
+    type:'doughnut',
+    data:{labels:subTot.map(o=>o.n),datasets:[{data:subTot.map(o=>o.t),backgroundColor:REMAX,borderColor:'#fff',borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'58%',
+      plugins:{legend:{display:false},
+        tooltip:{callbacks:{label:c=>{const tot=c.dataset.data.reduce((a,b)=>a+b,0);return ' '+c.label+': $'+fmt(c.parsed)+' ('+(c.parsed/tot*100).toFixed(1)+'%)';}}}}}
+  });
+
+  /* ---- 3. Tendencia + media móvil + proyección ---- */
+  const reg=linreg(exp);
+  const fLabels=[...labels];
+  const histNet=[...net];
+  // media móvil 3 períodos sobre el neto
+  const mm=net.map((_,i)=>{if(i<2)return null;return (net[i]+net[i-1]+net[i-2])/3;});
+  // proyección 3 períodos (sobre gasto, luego neto = -gasto)
+  const projLabels=['jun 2026','jul 2026','ago 2026'];
+  const futNet=[];
+  if(reg){for(let j=1;j<=3;j++){const x=exp.length+j;futNet.push(-reg.predict(x));}}
+  const allLabels=[...fLabels,...projLabels];
+  const histLine=[...histNet,...projLabels.map(()=>null)];
+  // línea de regresión continua (histórica + futura) sobre el neto
+  const regLine=allLabels.map((_,i)=>reg?-reg.predict(i+1):null);
+  const projLine=[...labels.map(()=>null)];
+  projLine[projLine.length-1]=histNet[histNet.length-1];
+  projLabels.forEach((_,j)=>projLine.push(futNet[j]));
+  const mmLine=[...mm,...projLabels.map(()=>null)];
+
+  charts.trend=new Chart(document.getElementById('trendChart'),{
+    type:'line',
+    data:{labels:allLabels,datasets:[
+      {label:'Resultado neto (histórico)',data:histLine,borderColor:'#003DA5',backgroundColor:'rgba(0,61,165,.08)',borderWidth:2.5,tension:.25,fill:true,pointRadius:3,pointBackgroundColor:'#003DA5'},
+      {label:'Proyección (regresión)',data:projLine,borderColor:'#DC1C2E',borderDash:[6,5],borderWidth:2.5,tension:.1,pointRadius:3,pointBackgroundColor:'#DC1C2E'},
+      {label:'Media móvil 3M',data:mmLine,borderColor:'#9aa3b5',borderWidth:1.6,borderDash:[2,3],tension:.3,pointRadius:0},
+      {label:'Recta de regresión',data:regLine,borderColor:'rgba(220,28,46,.35)',borderWidth:1.2,tension:0,pointRadius:0}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:8,font:{size:11}}},
+        tooltip:{callbacks:{label:c=>c.parsed.y==null?null:c.dataset.label+': $'+fmt(c.parsed.y)}}},
+      scales:{y:{ticks:{callback:v=>'$'+v}},x:{grid:{display:false}}}}
+  });
+
+  /* ---- 4. Top subcuentas ---- */
+  const top=subTot.slice(0,8);
+  charts.top=new Chart(document.getElementById('topBar'),{
+    type:'bar',
+    data:{labels:top.map(o=>o.n),datasets:[{data:top.map(o=>o.t),backgroundColor:'#003DA5',borderRadius:4}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'$'+fmt(c.parsed.x)}}},
+      scales:{x:{ticks:{callback:v=>'$'+v}},y:{grid:{display:false},ticks:{font:{size:10.5}}}}}
+  });
+
+  /* ---- Regresión KPIs ---- */
+  const rk=document.getElementById('regKpis');rk.innerHTML='';
+  const warn=exp.length<6;
+  const r2=reg?reg.r2:0;
+  const fiab=r2>=0.8?'Alta':r2>=0.5?'Media':'Baja';
+  const rkCards=[
+    {l:'Coeficiente R²',c:r2>=0.8?'green':r2>=0.5?'':'red',v:reg?r2.toFixed(3):'—',s:`Fiabilidad: ${fiab}`},
+    {l:'Pendiente (USD/mes)',c:reg&&reg.b>0?'red':'green',v:reg?(reg.b>0?'+':'')+fmt(reg.b):'—',s:reg&&reg.b>0?'gasto creciente':'gasto decreciente'},
+    {l:'Proy. jun 2026',c:'red',v:'$'+fmt(futNet[0]?-futNet[0]:0),s:'gasto estimado'},
+    {l:'Proy. jul 2026',c:'red',v:'$'+fmt(futNet[1]?-futNet[1]:0),s:'gasto estimado'},
+    {l:'Proy. ago 2026',c:'red',v:'$'+fmt(futNet[2]?-futNet[2]:0),s:'gasto estimado'},
+  ];
+  rkCards.forEach(c=>{const d=document.createElement('div');d.className='kpi '+(c.c||'');
+    d.innerHTML=`<div class="klabel">${c.l}</div><div class="kval">${c.v}</div><div class="ksub">${c.s}</div>`;rk.appendChild(d);});
+  if(warn){const w=document.createElement('div');w.className='note';w.style.gridColumn='1/-1';
+    w.innerHTML='<b>⚠ Baja significancia estadística:</b> la muestra del rango seleccionado tiene menos de 6 períodos. La proyección es orientativa y ganará precisión al ampliar la serie.';
+    rk.appendChild(w);}
+
+  /* ---- Tabla ---- */
+  buildTable(idx,labels,exp);
+}
+
+function buildTable(idx,labels,exp){
+  const t=document.getElementById('dataTable');
+  let h='<thead><tr><th>Cuenta · Subcuenta</th>'+labels.map(l=>`<th>${l}</th>`).join('')+'<th>Total</th></tr></thead><tbody>';
+  // filas por subcuenta ordenadas por total desc
+  const rows=Object.keys(SUB).map(k=>{
+    const cells=idx.map(i=>-SUB[k].v[i]); // magnitud gasto (reverso saldrá negativo)
+    const tot=cells.reduce((a,b)=>a+b,0);
+    return {k,n:SUB[k].n,cells,tot};
+  }).filter(r=>Math.abs(r.tot)>0.005).sort((a,b)=>b.tot-a.tot);
+  rows.forEach(r=>{
+    h+=`<tr><td>${r.k} · ${r.n}</td>`+
+      r.cells.map(v=>v===0?'<td class="num zero">—</td>':`<td class="num ${v<0?'neg':''}">${fmt(v)}</td>`).join('')+
+      `<td class="num"><b>${fmt(r.tot)}</b></td></tr>`;
+  });
+  // total gastos
+  const grand=exp.reduce((a,b)=>a+b,0);
+  h+=`<tr class="trow-total"><td>TOTAL GASTOS 752</td>`+
+    exp.map(v=>`<td class="num">${fmt(v)}</td>`).join('')+
+    `<td class="num">${fmt(grand)}</td></tr>`;
+  h+=`<tr class="trow-total" style="background:#003DA5"><td style="background:#003DA5">RESULTADO NETO (ingr.−gastos)</td>`+
+    exp.map(v=>`<td class="num">${fmt(-v)}</td>`).join('')+
+    `<td class="num">${fmt(-grand)}</td></tr>`;
+  h+='</tbody>';
+  t.innerHTML=h;
+}
+
+/* ============ INIT ============ */
+document.getElementById('genDate').textContent=new Date().toLocaleString('es-ES',{day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+buildSelectors();
+render();
+</script>
+</body>
+</html>
